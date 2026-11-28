@@ -6,8 +6,8 @@ A equipe saiu e o app nao roda mais.
 
 ## Aluno
 
-- Nome:
-- Matricula:
+- Nome: João Pedro Sousa Martinho
+- Matricula: 1250122308
 
 ## Como rodar
 
