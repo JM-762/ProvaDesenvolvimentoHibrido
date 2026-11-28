@@ -5,19 +5,51 @@ import { INTERVALO_ATUALIZACAO } from '../config';
 import { listarAvaliacoes } from '../services/avaliacoes';
 
 export default function DetalheScreen({ route }) {
-  const { produtoId } = route.params;
+  const { produtoId } = route.params || {};
   const [produto, setProduto] = useState(null);
   const [avaliacoes, setAvaliacoes] = useState([]);
+  const [erro, setErro] = useState(null);
 
   useEffect(() => {
-    buscarProduto(produtoId).then(setProduto);
-    listarAvaliacoes(produtoId).then(setAvaliacoes);
+    let ativo = true;
 
-    // atualiza o preco enquanto a tela esta aberta
-    setInterval(() => {
-      buscarProduto(produtoId).then(setProduto);
+    buscarProduto(produtoId)
+      .then((dados) => {
+        if (ativo) setProduto(dados);
+      })
+      .catch(() => {
+        if (ativo) setErro('Erro ao carregar detalhes do produto.');
+      });
+
+    listarAvaliacoes(produtoId)
+      .then((lista) => {
+        if (ativo) setAvaliacoes(lista);
+      })
+      .catch(() => {
+        if (ativo) setAvaliacoes([]);
+      });
+
+    const intervalo = setInterval(() => {
+      buscarProduto(produtoId)
+        .then((dados) => {
+          if (ativo) setProduto(dados);
+        })
+        .catch(() => {});
     }, INTERVALO_ATUALIZACAO);
+
+    return () => {
+      ativo = false;
+      clearInterval(intervalo);
+    };
   }, [produtoId]);
+
+  if (erro) {
+    return (
+      <View style={styles.container}>
+        <Text>{erro}</Text>
+      </View>
+    );
+  }
 
   if (!produto) return <ActivityIndicator style={styles.container} />;
 
